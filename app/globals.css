@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #08080a;
+  --color-panel: #131316;
+  --color-panel-2: #1a1a1e;
+  --color-line: rgba(255, 255, 255, 0.09);
+  --color-teal: #4ce5c2;
+  --color-violet: #b490ff;
+  --color-ink: #f2f2f0;
+  --color-muted: #9a9aa2;
+
+  --font-heading: var(--font-display), sans-serif;
+  --font-copy: var(--font-body), sans-serif;
+  --font-num: var(--font-mono), monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-body), system-ui, -apple-system, sans-serif;
+}
+
+::selection {
+  background: var(--color-teal);
+  color: #04110e;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: 3px;
+}
+
+/* Signature motif: slow ambient pulse on the receding-frame graphic */
+@keyframes tunnel-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.tunnel-pulse {
+  animation: tunnel-pulse 4s ease-in-out infinite;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rise-in {
+  animation: rise-in 0.6s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .tunnel-pulse,
+  .rise-in {
+    animation: none !important;
+  }
+}
