@@ -10,7 +10,7 @@ const GALLERY: { type: "image" | "video"; src: string; alt: string }[] = [
   { type: "image", src: "/images/mirror5.jpg", alt: "Custom dirt bike riders infinity mirror" },
   { type: "image", src: "/images/mirror6.jpg", alt: "Custom pet portrait infinity mirror" },
   { type: "image", src: "/images/mirror7.jpg", alt: "Custom skull and cannabis leaf infinity mirror" },
-  { type: "image", src: "/images/mirror8.jpg", alt: "Custom wedding infinity mirror for Patricia and Paul" },
+  { type: "image", src: "/images/mirror8.jpg", alt: "Custom infinity mirror for Patricia and Paul" },
   { type: "image", src: "/images/mirror10.jpg", alt: "Custom yin-yang billiard ball infinity mirror" },
   { type: "image", src: "/images/mirror11.jpg", alt: "Custom Give Thanks wreath infinity mirror" },
   { type: "image", src: "/images/mirror12.jpg", alt: "Custom Porsche outline infinity mirror" },
@@ -18,6 +18,8 @@ const GALLERY: { type: "image" | "video"; src: string; alt: string }[] = [
   { type: "image", src: "/images/mirror14.jpg", alt: "Custom iCandy infinity mirror lightning bolt detail" },
   { type: "video", src: "/images/mirror-glow.mp4", alt: "Infinity mirror lit up and glowing" },
   { type: "video", src: "/images/mirror15.mp4", alt: "Infinity mirror lit up and glowing" },
+  { type: "image", src: "/images/mirror-lucys-1.jpg", alt: "Custom infinity mirror for Lucy's Bar and Grill" },
+  { type: "image", src: "/images/mirror-lucys-2.jpg", alt: "Custom infinity mirror for Lucy's Bar and Grill, red glow" },
 ]
 
 export default function Home() {
