@@ -18,8 +18,8 @@ const GALLERY: { type: "image" | "video"; src: string; alt: string }[] = [
   { type: "image", src: "/images/mirror14.jpg", alt: "Custom iCandy infinity mirror lightning bolt detail" },
   { type: "video", src: "/images/mirror-glow.mp4", alt: "Infinity mirror lit up and glowing" },
   { type: "video", src: "/images/mirror15.mp4", alt: "Infinity mirror lit up and glowing" },
-  { type: "image", src: "/images/mirror-lucys-1.jpg", alt: "Custom infinity mirror for Lucy's Bar and Grill" },
-  { type: "image", src: "/images/mirror-lucys-2.jpg", alt: "Custom infinity mirror for Lucy's Bar and Grill, red glow" },
+  { type: "image", src: "/images/mirror-lucys-2.jpg", alt: "Custom infinity mirror for Lucy's Bar and Grill" },
+  { type: "image", src: "/images/mirror-jeep.jpg", alt: "Custom off-road Jeep with American flags infinity mirror" },
 ]
 
 export default function Home() {
