@@ -4,9 +4,12 @@ import { useMemo, useState } from "react"
 import { compressImage } from "@/lib/image"
 import { SIZES, type SizeId } from "@/lib/pricing"
 
-const GALLERY: { type: "image" | "video"; src: string; alt: string }[] = [
+const GALLERY: { type: "image" | "video"; src: string; alt: string; poster?: string }[] = [
   { type: "image", src: "/images/mirror-boo.jpg", alt: "Custom Halloween BOO ghost infinity mirror with orange lettering and red eyes" },
   { type: "image", src: "/images/mirror-grinch.jpg", alt: "Custom Grinch infinity mirror with green crackle frame and blue glow" },
+  { type: "video", src: "/images/mirror-astronaut.mp4", poster: "/images/mirror-astronaut-poster.jpg", alt: "Custom astronaut infinity mirror glowing pink and purple" },
+  { type: "video", src: "/images/mirror-boo.mp4", poster: "/images/mirror-boo-poster.jpg", alt: "Halloween BOO ghost infinity mirror lit up" },
+  { type: "video", src: "/images/mirror-grinch.mp4", poster: "/images/mirror-grinch-poster.jpg", alt: "Grinch infinity mirror cycling through blue and cyan" },
   { type: "image", src: "/images/mirror.jpg", alt: "Custom Highland Renovations business sign infinity mirror" },
   { type: "image", src: "/images/mirror1.jpg", alt: "Custom 'Chance Taken' logo infinity mirror" },
   { type: "image", src: "/images/mirror5.jpg", alt: "Custom dirt bike riders infinity mirror" },
@@ -172,6 +175,7 @@ function Gallery() {
                 <>
                   <video
                     src={item.src}
+                    poster={item.poster}
                     className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                     muted
                     loop
