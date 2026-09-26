@@ -5,6 +5,8 @@ import { compressImage } from "@/lib/image"
 import { SIZES, type SizeId } from "@/lib/pricing"
 
 const GALLERY: { type: "image" | "video"; src: string; alt: string }[] = [
+  { type: "image", src: "/images/mirror-boo.jpg", alt: "Custom Halloween BOO ghost infinity mirror with orange lettering and red eyes" },
+  { type: "image", src: "/images/mirror-grinch.jpg", alt: "Custom Grinch infinity mirror with green crackle frame and blue glow" },
   { type: "image", src: "/images/mirror.jpg", alt: "Custom Highland Renovations business sign infinity mirror" },
   { type: "image", src: "/images/mirror1.jpg", alt: "Custom 'Chance Taken' logo infinity mirror" },
   { type: "image", src: "/images/mirror5.jpg", alt: "Custom dirt bike riders infinity mirror" },
