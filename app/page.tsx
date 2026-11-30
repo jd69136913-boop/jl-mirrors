@@ -5,6 +5,9 @@ import { compressImage } from "@/lib/image"
 import { SIZES, type SizeId } from "@/lib/pricing"
 
 const GALLERY: { type: "image" | "video"; src: string; alt: string; poster?: string }[] = [
+  { type: "image", src: "/images/mirror-dj-magic.jpg", alt: "Custom DJ Magic crown and laurel monogram infinity mirror glowing blue" },
+  { type: "image", src: "/images/mirror-dj-magic-booth.jpg", alt: "DJ Magic monogram infinity mirror mounted in the front of a DJ booth" },
+  { type: "video", src: "/images/mirror-49ers.mp4", poster: "/images/mirror-49ers-poster.jpg", alt: "Custom San Francisco 49ers fan infinity mirror cycling through green and blue" },
   { type: "image", src: "/images/mirror-boo.jpg", alt: "Custom Halloween BOO ghost infinity mirror with orange lettering and red eyes" },
   { type: "image", src: "/images/mirror-grinch.jpg", alt: "Custom Grinch infinity mirror with green crackle frame and blue glow" },
   { type: "video", src: "/images/mirror-astronaut.mp4", poster: "/images/mirror-astronaut-poster.jpg", alt: "Custom astronaut infinity mirror glowing pink and purple" },
