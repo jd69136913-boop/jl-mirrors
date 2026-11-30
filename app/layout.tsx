@@ -19,6 +19,7 @@ const mono = JetBrains_Mono({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://jl-mirrors.vercel.app"),
   title: "JL Mirrors — Custom LED Infinity Mirrors",
   description:
     "Handbuilt custom LED infinity mirrors. Upload your logo or artwork, preview it instantly, and start your build.",
