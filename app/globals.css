@@ -54,6 +54,20 @@ body {
   animation: tunnel-pulse 4s ease-in-out infinite;
 }
 
+/* "Color cycle" LED option in the live preview */
+@keyframes led-cycle {
+  from {
+    filter: hue-rotate(0deg);
+  }
+  to {
+    filter: hue-rotate(360deg);
+  }
+}
+
+.led-cycle {
+  animation: led-cycle 6s linear infinite;
+}
+
 @keyframes rise-in {
   from {
     opacity: 0;
@@ -74,6 +88,7 @@ body {
     scroll-behavior: auto;
   }
   .tunnel-pulse,
+  .led-cycle,
   .rise-in {
     animation: none !important;
   }
