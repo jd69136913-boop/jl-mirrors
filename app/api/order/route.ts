@@ -5,7 +5,8 @@ import { SIZES, isValidSize } from "@/lib/pricing"
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json()
-    const { name, email, phone, size, description, imageBase64, imageName } = body ?? {}
+    const { name, email, phone, size, description, imageBase64, imageName, ledColor, shape } =
+      body ?? {}
 
     if (
       typeof name !== "string" ||
@@ -29,6 +30,11 @@ export async function POST(req: NextRequest) {
       <p><strong>Email:</strong> ${escapeHtml(email)}</p>
       <p><strong>Phone:</strong> ${escapeHtml(phone || "Not provided")}</p>
       <p><strong>Size:</strong> ${sizeInfo.label} (${sizeInfo.dimensions}) — est. $${sizeInfo.price}</p>
+      ${
+        typeof ledColor === "string" || typeof shape === "string"
+          ? `<p><strong>Preview picks:</strong> ${escapeHtml(String(shape ?? "").slice(0, 20))} mirror, ${escapeHtml(String(ledColor ?? "").slice(0, 20))} LEDs</p>`
+          : ""
+      }
       <p><strong>Design notes:</strong><br/>${escapeHtml(description || "None provided").replace(/\n/g, "<br/>")}</p>
       ${imageBase64 ? "<p>Design file attached.</p>" : "<p>No design file was uploaded.</p>"}
     `

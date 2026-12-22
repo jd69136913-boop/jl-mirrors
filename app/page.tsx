@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useRef, useState } from "react"
 import { compressImage } from "@/lib/image"
 import { SIZES, type SizeId } from "@/lib/pricing"
 
@@ -288,35 +288,58 @@ function Features() {
 
 /* ----------------------------- MIRROR PREVIEW (shared visual) ----------------------------- */
 
-function MirrorPreview({ image }: { image: string | null }) {
-  const rings = useMemo(() => Array.from({ length: 10 }, (_, i) => i), [])
+const LED_COLORS = [
+  { id: "blue", label: "Blue", rgb: "70,120,255" },
+  { id: "teal", label: "Teal", rgb: "76,229,194" },
+  { id: "red", label: "Red", rgb: "255,72,60" },
+  { id: "violet", label: "Violet", rgb: "180,144,255" },
+  { id: "white", label: "White", rgb: "235,240,255" },
+  { id: "cycle", label: "Color cycle", rgb: "255,72,60" },
+] as const
+
+type LedColorId = (typeof LED_COLORS)[number]["id"]
+type MirrorShape = "square" | "round"
+
+const TUNNEL_DEPTH = 11
+const DESIGN_ECHOES = 4
+
+function MirrorPreview({
+  image,
+  color,
+  shape,
+}: {
+  image: string | null
+  color: LedColorId
+  shape: MirrorShape
+}) {
   const [tilt, setTilt] = useState({ x: 0, y: 0 })
+  const led = LED_COLORS.find((c) => c.id === color) ?? LED_COLORS[0]
+  const radius = shape === "round" ? "9999px" : "14px"
 
   function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
     const rect = e.currentTarget.getBoundingClientRect()
     const px = (e.clientX - rect.left) / rect.width - 0.5
     const py = (e.clientY - rect.top) / rect.height - 0.5
-    setTilt({ x: py * -14, y: px * 14 })
-  }
-
-  function resetTilt() {
-    setTilt({ x: 0, y: 0 })
+    setTilt({ x: py * -12, y: px * 12 })
   }
 
   return (
     <div
-      className="relative flex h-[240px] w-[240px] items-center justify-center"
-      style={{ perspective: "700px" }}
+      className="relative aspect-square w-full max-w-[340px]"
+      style={{ perspective: "900px" }}
       onMouseMove={handleMouseMove}
-      onMouseLeave={resetTilt}
+      onMouseLeave={() => setTilt({ x: 0, y: 0 })}
     >
+      {/* glow the mirror throws onto the wall */}
       <div
-        className="tunnel-pulse absolute inset-0 rounded-2xl pointer-events-none"
+        className={`tunnel-pulse pointer-events-none absolute -inset-6 ${color === "cycle" ? "led-cycle" : ""}`}
         style={{
-          background:
-            "radial-gradient(circle at center, rgba(76,229,194,0.14) 0%, rgba(0,0,0,0.9) 75%)",
+          borderRadius: radius,
+          background: `radial-gradient(circle at center, rgba(${led.rgb},0.35), transparent 70%)`,
+          filter: "blur(28px)",
         }}
       />
+
       <div
         className="relative h-full w-full transition-transform duration-200 ease-out"
         style={{
@@ -324,46 +347,246 @@ function MirrorPreview({ image }: { image: string | null }) {
           transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
         }}
       >
-        <div className="absolute inset-0 rounded-2xl border border-teal/40 shadow-[0_0_45px_rgba(76,229,194,0.22)]" />
+        {/* frame */}
+        <div
+          className="absolute inset-0 border border-white/10 bg-[#050507] shadow-[0_25px_60px_rgba(0,0,0,0.7)]"
+          style={{ borderRadius: radius, padding: "6%" }}
+        >
+          {/* glass */}
+          <div
+            className="relative h-full w-full overflow-hidden bg-black"
+            style={{ borderRadius: radius }}
+          >
+            {/* LED tunnel: dotted rings read like real LED strips repeating into the depth */}
+            <div className={`absolute inset-0 ${color === "cycle" ? "led-cycle" : ""}`}>
+              {Array.from({ length: TUNNEL_DEPTH }, (_, i) => {
+                const fade = 1 - i / TUNNEL_DEPTH
+                const dot = Math.max(1.5, 4 - i * 0.3)
+                return (
+                  <div
+                    key={i}
+                    className="pointer-events-none absolute"
+                    style={{
+                      inset: `${2 + i * 3.4}%`,
+                      borderRadius: radius,
+                      border: `${dot}px dotted rgba(${led.rgb},${0.95 * fade})`,
+                      boxShadow: `0 0 ${10 - i * 0.6}px rgba(${led.rgb},${0.45 * fade}), inset 0 0 ${10 - i * 0.6}px rgba(${led.rgb},${0.25 * fade})`,
+                    }}
+                  />
+                )
+              })}
+            </div>
 
-        {image ? (
-          <>
-            {rings.map((i) => {
-              const inset = 16 + i * 8
-              const color = i % 2 === 0 ? "76,229,194" : "180,144,255"
-              const opacity = 0.9 - i * 0.07
-              return (
-                <div
-                  key={i}
-                  className="absolute rounded-xl pointer-events-none"
+            {image ? (
+              <>
+                {/* echoes of the design receding into the mirror, like the real builds */}
+                {Array.from({ length: DESIGN_ECHOES }, (_, j) => DESIGN_ECHOES - 1 - j).map((j) => (
+                  <img
+                    key={j}
+                    src={image}
+                    alt={j === 0 ? "Your design inside the mirror preview" : ""}
+                    aria-hidden={j !== 0}
+                    className="pointer-events-none absolute inset-0 m-auto h-[56%] w-[56%] object-contain"
+                    style={{
+                      transform: `translateY(${-j * 3.5}%) scale(${1 - j * 0.07})`,
+                      opacity: j === 0 ? 1 : 0.42 - j * 0.09,
+                      filter:
+                        j === 0
+                          ? `drop-shadow(0 0 10px rgba(${led.rgb},0.45))`
+                          : "blur(0.5px)",
+                    }}
+                  />
+                ))}
+              </>
+            ) : (
+              <div className="absolute inset-0 flex flex-col items-center justify-center px-8 text-center">
+                <p
+                  className="font-heading text-3xl tracking-wide sm:text-4xl"
                   style={{
-                    inset: `${inset}px`,
-                    border: `1px solid rgba(${color},${opacity})`,
-                    boxShadow: `0 0 ${12 + i * 2}px rgba(${color},${opacity * 0.55})`,
-                    transform: `translateZ(${-i * 16}px)`,
+                    color: `rgb(${led.rgb})`,
+                    textShadow: `0 0 18px rgba(${led.rgb},0.8)`,
                   }}
-                />
-              )
-            })}
+                >
+                  Your design here
+                </p>
+                <p className="mt-1 text-xs text-muted">Add a file to light it up</p>
+              </div>
+            )}
 
-            <img
-              src={image}
-              alt=""
-              className="absolute inset-0 m-auto h-[140px] w-[140px] object-contain"
-              style={{ transform: "translateZ(24px)" }}
-            />
-
+            {/* glass sheen */}
             <div
-              className="absolute inset-0 rounded-2xl pointer-events-none"
-              style={{ boxShadow: "inset 0 0 25px rgba(255,255,255,0.08)" }}
+              className="pointer-events-none absolute inset-0"
+              style={{
+                borderRadius: radius,
+                background:
+                  "linear-gradient(135deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0) 38%)",
+              }}
             />
-          </>
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-muted">
-            Upload a design to generate your preview.
           </div>
-        )}
+        </div>
       </div>
+    </div>
+  )
+}
+
+/* ----------------------------- DESIGN UPLOAD ----------------------------- */
+
+function DesignDropzone({
+  file,
+  thumbUrl,
+  busy,
+  onFile,
+  onClear,
+}: {
+  file: File | null
+  thumbUrl: string | null
+  busy: boolean
+  onFile: (f: File) => void
+  onClear: () => void
+}) {
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [dragging, setDragging] = useState(false)
+
+  function pick(files: FileList | null | undefined) {
+    const f = files?.[0]
+    if (f) onFile(f)
+  }
+
+  const input = (
+    <input
+      ref={inputRef}
+      type="file"
+      accept="image/*"
+      className="sr-only"
+      onChange={(e) => {
+        pick(e.target.files)
+        e.target.value = ""
+      }}
+    />
+  )
+
+  if (file) {
+    return (
+      <div className="flex items-center gap-4 rounded-2xl border border-teal/40 bg-teal/5 p-3 shadow-[0_0_24px_rgba(76,229,194,0.12)]">
+        {input}
+        <div
+          className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-line"
+          style={{
+            backgroundColor: "#222",
+            backgroundImage:
+              "linear-gradient(45deg,#2c2c30 25%,transparent 25%,transparent 75%,#2c2c30 75%),linear-gradient(45deg,#2c2c30 25%,transparent 25%,transparent 75%,#2c2c30 75%)",
+            backgroundSize: "12px 12px",
+            backgroundPosition: "0 0,6px 6px",
+          }}
+        >
+          {thumbUrl && <img src={thumbUrl} alt="" className="h-full w-full object-contain" />}
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold">{file.name}</p>
+          <p className="text-xs text-muted">
+            {busy ? "Getting it ready…" : `${(file.size / 1024 / 1024).toFixed(1)} MB · ready to send`}
+          </p>
+        </div>
+        <div className="flex shrink-0 flex-col gap-1.5 sm:flex-row">
+          <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold transition hover:bg-white/10"
+          >
+            Replace
+          </button>
+          <button
+            type="button"
+            onClick={onClear}
+            className="rounded-lg px-3 py-1.5 text-xs text-muted transition hover:text-ink"
+          >
+            Remove
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <>
+    {input}
+    <button
+      type="button"
+      onClick={() => inputRef.current?.click()}
+      onDragOver={(e) => {
+        e.preventDefault()
+        setDragging(true)
+      }}
+      onDragLeave={() => setDragging(false)}
+      onDrop={(e) => {
+        e.preventDefault()
+        setDragging(false)
+        pick(e.dataTransfer.files)
+      }}
+      className={`group relative block w-full overflow-hidden rounded-2xl border-2 border-dashed px-6 py-8 text-center transition ${
+        dragging
+          ? "border-teal bg-teal/10 shadow-[0_0_40px_rgba(76,229,194,0.25)]"
+          : "border-teal/35 bg-black/40 hover:border-teal/70 hover:bg-teal/5"
+      }`}
+    >
+      <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-teal/50 shadow-[0_0_22px_rgba(76,229,194,0.35)] transition group-hover:scale-105">
+        <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-teal/30">
+          <svg viewBox="0 0 24 24" className="h-5 w-5 text-teal" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 16V4" />
+            <path d="M7 9l5-5 5 5" />
+            <path d="M5 20h14" />
+          </svg>
+        </span>
+      </span>
+      <span className="block font-heading text-2xl tracking-wide">
+        {dragging ? "Drop it here" : "Add your design"}
+      </span>
+      <span className="mt-1 block text-sm text-muted">
+        <span className="hidden sm:inline">Drag a file here or </span>
+        <span className="text-teal underline-offset-4 group-hover:underline">choose a file</span>
+        <span className="sm:hidden"> from your phone</span>
+      </span>
+      <span className="mt-3 block font-num text-[11px] uppercase tracking-wider text-muted/80">
+        Logo · artwork · photo · sketch
+      </span>
+    </button>
+    </>
+  )
+}
+
+const DESIGN_EXAMPLES = [
+  { src: "/images/mirror-dj-magic.jpg", label: "Logos & signs", alt: "DJ Magic crown monogram infinity mirror" },
+  { src: "/images/mirror6.jpg", label: "Pets & portraits", alt: "Pet portrait infinity mirror" },
+  { src: "/images/mirror12.jpg", label: "Cars & trucks", alt: "Porsche outline infinity mirror" },
+]
+
+function DesignExamples() {
+  return (
+    <div>
+      <p className="mb-2 text-xs text-muted">Designs that come out great</p>
+      <div className="grid grid-cols-3 gap-2">
+        {DESIGN_EXAMPLES.map((ex) => (
+          <a
+            key={ex.src}
+            href="#gallery"
+            className="group relative block aspect-[4/5] overflow-hidden rounded-xl border border-line"
+          >
+            <img
+              src={ex.src}
+              alt={ex.alt}
+              loading="lazy"
+              className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+            />
+            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-2 pb-1.5 pt-6 text-[11px] font-semibold leading-tight">
+              {ex.label}
+            </span>
+          </a>
+        ))}
+      </div>
+      <p className="mt-3 text-xs leading-5 text-muted">
+        Bold shapes and strong contrast glow best. A PNG with a see-through background previews
+        cleanest, but a phone photo of a sketch works too.
+      </p>
     </div>
   )
 }
@@ -373,7 +596,10 @@ function MirrorPreview({ image }: { image: string | null }) {
 function BuildSection() {
   const [file, setFile] = useState<File | null>(null)
   const [previewDataUrl, setPreviewDataUrl] = useState<string | null>(null)
+  const [displayUrl, setDisplayUrl] = useState<string | null>(null)
   const [compressing, setCompressing] = useState(false)
+  const [ledColor, setLedColor] = useState<LedColorId>("blue")
+  const [shape, setShape] = useState<MirrorShape>("square")
 
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
@@ -384,20 +610,39 @@ function BuildSection() {
   const [submitting, setSubmitting] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
-  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const f = e.target.files?.[0]
-    if (!f) return
+  async function handleFile(f: File) {
+    if (f.type && !f.type.startsWith("image/")) {
+      setErrorMsg("That file isn't an image. Try a PNG, JPG, or a photo from your phone.")
+      return
+    }
     setFile(f)
+    setPreviewDataUrl(null)
     setErrorMsg(null)
     setCompressing(true)
+    // Show the original in the preview so transparent PNGs keep their see-through background;
+    // the compressed JPEG is only what gets attached to the order email.
+    setDisplayUrl((old) => {
+      if (old) URL.revokeObjectURL(old)
+      return URL.createObjectURL(f)
+    })
     try {
       const dataUrl = await compressImage(f)
       setPreviewDataUrl(dataUrl)
     } catch {
       setErrorMsg("Couldn't read that image — try a different file.")
+      clearFile()
     } finally {
       setCompressing(false)
     }
+  }
+
+  function clearFile() {
+    setFile(null)
+    setPreviewDataUrl(null)
+    setDisplayUrl((old) => {
+      if (old) URL.revokeObjectURL(old)
+      return null
+    })
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -422,6 +667,8 @@ function BuildSection() {
           description,
           imageBase64: previewDataUrl ? previewDataUrl.split(",")[1] : undefined,
           imageName: file?.name,
+          ledColor: LED_COLORS.find((c) => c.id === ledColor)?.label,
+          shape: shape === "round" ? "Round" : "Square",
         }),
       })
 
@@ -454,39 +701,83 @@ function BuildSection() {
 
           <form onSubmit={handleSubmit} className="grid items-start gap-10 lg:grid-cols-[0.95fr_1.05fr]">
             {/* LEFT: upload + preview */}
-            <div>
-              <label className="mb-3 block text-sm font-medium text-ink/90">
-                Upload your design
-              </label>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleFileChange}
-                className="mb-2 block w-full text-sm text-ink file:mr-4 file:rounded-xl file:border-0 file:bg-teal file:px-4 file:py-3 file:font-semibold file:text-black"
-              />
-              {compressing && (
-                <p className="mb-4 text-sm text-muted">Processing image…</p>
-              )}
-
-              <div className="my-6 flex justify-center">
-                <MirrorPreview image={previewDataUrl} />
+            <div className="space-y-6">
+              <div>
+                <p className="mb-3 font-num text-xs uppercase tracking-wider text-teal">
+                  01 — Upload your design
+                </p>
+                <DesignDropzone
+                  file={file}
+                  thumbUrl={displayUrl}
+                  busy={compressing}
+                  onFile={handleFile}
+                  onClear={clearFile}
+                />
               </div>
 
-              <div className="space-y-3 text-sm text-muted">
-                <div className="rounded-xl border border-line bg-black/40 p-4">
-                  Best results: logos, bold artwork, strong contrast images, or clean designs.
+              <div className="rounded-2xl border border-line bg-black/40 p-5">
+                <div className="flex justify-center py-4">
+                  <MirrorPreview image={displayUrl} color={ledColor} shape={shape} />
                 </div>
-                <div className="rounded-xl border border-line bg-black/40 p-4">
-                  PNG files with transparent backgrounds usually look best in the live preview.
+
+                <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
+                  <div>
+                    <p className="mb-2 text-xs text-muted">LED color</p>
+                    <div className="flex gap-2">
+                      {LED_COLORS.map((c) => (
+                        <button
+                          type="button"
+                          key={c.id}
+                          onClick={() => setLedColor(c.id)}
+                          aria-label={c.label}
+                          aria-pressed={ledColor === c.id}
+                          title={c.label}
+                          className={`h-7 w-7 rounded-full border-2 transition ${
+                            ledColor === c.id ? "scale-110 border-ink" : "border-transparent hover:scale-105"
+                          }`}
+                          style={{
+                            background:
+                              c.id === "cycle"
+                                ? "conic-gradient(#ff483c, #ffd23c, #4ce5c2, #4678ff, #b490ff, #ff483c)"
+                                : `rgb(${c.rgb})`,
+                            boxShadow: `0 0 12px rgba(${c.rgb},0.6)`,
+                          }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <p className="mb-2 text-xs text-muted">Shape</p>
+                    <div className="flex rounded-lg border border-line p-0.5 text-xs">
+                      {(["square", "round"] as const).map((s) => (
+                        <button
+                          type="button"
+                          key={s}
+                          onClick={() => setShape(s)}
+                          aria-pressed={shape === s}
+                          className={`rounded-md px-3 py-1.5 capitalize transition ${
+                            shape === s ? "bg-white/15 text-ink" : "text-muted hover:text-ink"
+                          }`}
+                        >
+                          {s}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
+                <p className="mt-4 text-xs text-muted">
+                  Rough preview only. The real mirror has far more depth and glow.
+                </p>
               </div>
+
+              <DesignExamples />
             </div>
 
             {/* RIGHT: order details */}
             <div className="space-y-6">
               <div>
                 <p className="mb-3 font-num text-xs uppercase tracking-wider text-teal">
-                  01 — Choose your size
+                  02 — Choose your size
                 </p>
                 <div className="grid grid-cols-2 gap-3">
                   {(Object.keys(SIZES) as SizeId[]).map((id) => {
@@ -517,7 +808,7 @@ function BuildSection() {
 
               <div>
                 <p className="mb-3 font-num text-xs uppercase tracking-wider text-teal">
-                  02 — Your details
+                  03 — Your details
                 </p>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <input
